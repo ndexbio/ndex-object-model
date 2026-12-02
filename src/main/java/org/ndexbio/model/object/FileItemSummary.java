@@ -30,6 +30,13 @@ public class FileItemSummary {
     
     @Schema(description = "Last modification timestamp")
     private Timestamp modificationTime;
+
+    @Schema(description = "When the file was moved to the trash. Present only for the entries of a "
+            + "trash listing, and omitted from the response entirely (rather than sent as null) "
+            + "everywhere else. It is the time trash retention counts from. Moving a file to the "
+            + "trash does not change modificationTime, which still says when the file's content "
+            + "last changed.")
+    private Timestamp trashedAt;
     
     @Schema(description = "Username of the user who last updated the file")
     private String updatedBy;
@@ -248,5 +255,13 @@ public class FileItemSummary {
 
     public void setIsCertified(Boolean isCertified) {
         this.isCertified = isCertified;
+    }
+
+    public Timestamp getTrashedAt() {
+        return trashedAt;
+    }
+
+    public void setTrashedAt(Timestamp trashedAt) {
+        this.trashedAt = trashedAt;
     }
 }

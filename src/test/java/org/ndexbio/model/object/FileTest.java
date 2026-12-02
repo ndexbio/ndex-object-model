@@ -149,6 +149,38 @@ public class FileTest {
         assertEquals(deserialized.getAttributes(), original.getAttributes());
     }
     
+    /**
+     * A trash listing reports two times for an entry: when its content last changed and when it was
+     * moved to the trash. They are separate fields, and each survives a round trip on its own.
+     */
+    @Test
+    public void testFileItemSummaryCarriesTrashedAtAlongsideModificationTime() throws JsonProcessingException {
+        FileItemSummary original = new FileItemSummary();
+        original.setUuid(UUID.randomUUID());
+        original.setType(FileType.NETWORK);
+        original.setModificationTime(Timestamp.valueOf("2026-03-04 05:06:07"));
+        original.setTrashedAt(Timestamp.valueOf("2026-11-12 13:14:15"));
+
+        String json = mapper.writeValueAsString(original);
+        FileItemSummary deserialized = mapper.readValue(json, FileItemSummary.class);
+
+        assertEquals(original.getModificationTime(), deserialized.getModificationTime());
+        assertEquals(original.getTrashedAt(), deserialized.getTrashedAt());
+    }
+
+    /** Outside a trash listing the field is left out of the payload, not sent as null. */
+    @Test
+    public void testFileItemSummaryOmitsTrashedAtWhenNotSet() throws JsonProcessingException {
+        FileItemSummary live = new FileItemSummary();
+        live.setUuid(UUID.randomUUID());
+        live.setModificationTime(Timestamp.valueOf("2026-03-04 05:06:07"));
+
+        String json = mapper.writeValueAsString(live);
+
+        assertEquals(false, json.contains("trashedAt"));
+        assertNull(mapper.readValue(json, FileItemSummary.class).getTrashedAt());
+    }
+
     @Test
     public void testFileVisibilityRequestWithNullValues() throws JsonProcessingException {
         FileVisibilityRequest original = new FileVisibilityRequest();
