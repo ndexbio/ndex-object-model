@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.7] - Unreleased
+
+### Added
+
+- **`trashedAt` on `FileItemSummary`** — a new `Timestamp trashedAt` field (with `getTrashedAt`/`setTrashedAt`) carrying the time a file was moved to the trash. The server sets it only on the entries of a trash listing (`GET /v3/files/trash`); the class is annotated `@JsonInclude(Include.NON_NULL)`, so it is absent from every other response rather than sent as `null`. It is the time trash retention counts from. Purely additive: `modificationTime` keeps its meaning, the time the file's content last changed, and a trash listing can now report both.
+
 ## [3.0.6] - 2026-08-27
 
 ### Added
