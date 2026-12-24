@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`trashedAt` on `FileItemSummary`** — a new `Timestamp trashedAt` field (with `getTrashedAt`/`setTrashedAt`) carrying the time a file was moved to the trash. The server sets it only on the entries of a trash listing (`GET /v3/files/trash`); the class is annotated `@JsonInclude(Include.NON_NULL)`, so it is absent from every other response rather than sent as `null`. It is the time trash retention counts from. Purely additive: `modificationTime` keeps its meaning, the time the file's content last changed, and a trash listing can now report both.
 
+### Changed
+
+- **Javadoc for `SimpleQuery`, `SimplePathQuery` and `CXSimplePathQuery`** — the three classes had none, apart from a note on `setEdgeLimit`. They now say what each field means in the request body of the `query` and `interconnectquery` endpoints of the NDEx server: the four queries and which field chooses between them, that `nodeIds` come before `searchString`, that `searchDepth` above 2 does not reach further in an interconnect query, what `errorWhenLimitIsOver` does and that the HTTP status does not show whether a result passed the limit, that a direct or interconnect query does not look at `directOnly`, and that `aspects` has no effect. The meaning is that of the NDEx Neighborhood Query service, which runs the queries, and the Javadoc links to its API reference. Documentation only: the fields, the accessors and the JSON are as they were.
+
 ## [3.0.6] - 2026-08-27
 
 ### Added

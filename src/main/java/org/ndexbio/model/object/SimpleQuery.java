@@ -32,16 +32,27 @@ package org.ndexbio.model.object;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * A query that is a search text. Several search endpoints of the NDEx server take it as their
+ * request body, and each of them says what the text is matched against.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 
 public class SimpleQuery {
 	
 	private String _searchString;
 	
+	/**
+	 * @param searchString the text to search for. Its syntax, and what it is matched against,
+	 *        are those of the endpoint the query is sent to.
+	 */
 	public void setSearchString(String searchString) {
 		_searchString = searchString;
 	}
 	
+	/**
+	 * @return the text to search for, or null when none was given.
+	 */
 	public String getSearchString() {
 		return _searchString;
 	}
