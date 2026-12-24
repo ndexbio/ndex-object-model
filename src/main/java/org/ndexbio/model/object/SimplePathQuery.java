@@ -137,8 +137,8 @@ public class SimplePathQuery extends SimpleQuery {
 	 * <li>true: the result stops early and ends with a failed status, whose error is
 	 *     {@code EdgeLimitExceeded}.</li>
 	 * </ul>
-	 * Either way the HTTP status of the response is 200. A result has to be checked by its last
-	 * element, the status, not by the HTTP status.
+	 * The HTTP status of the response does not tell the two apart: it is the same either way. A
+	 * result has to be checked by its last element, the status, not by the HTTP status.
 	 *
 	 * @return whether passing the edge limit fails the query.
 	 */
