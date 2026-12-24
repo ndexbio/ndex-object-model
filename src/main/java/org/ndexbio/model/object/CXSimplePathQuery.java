@@ -35,6 +35,10 @@ import java.util.TreeSet;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+/**
+ * A {@link SimplePathQuery} with a set of aspect names. It is the class the {@code query} and
+ * {@code interconnectquery} endpoints of the NDEx server read their request body into.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 
 public class CXSimplePathQuery extends SimplePathQuery {
@@ -43,9 +47,22 @@ public class CXSimplePathQuery extends SimplePathQuery {
 	public CXSimplePathQuery() {
 		aspects = new TreeSet<>();
 	}
+
+	/**
+	 * Not used by a query. The NDEx server does not read the aspect names, and the NDEx
+	 * Neighborhood Query service, which runs the query, does not know the field. A query that
+	 * sets it gets the result it would get without it: which aspects are in a result is not
+	 * something a caller chooses.
+	 *
+	 * @return the aspect names that were given, or an empty set.
+	 */
 	public Set<String> getAspects() {
 		return aspects;
 	}
+
+	/**
+	 * @param aspects aspect names. They have no effect on a query. See {@link #getAspects()}.
+	 */
 	public void setAspects(Set<String> aspects) {
 		this.aspects = aspects;
 	}
