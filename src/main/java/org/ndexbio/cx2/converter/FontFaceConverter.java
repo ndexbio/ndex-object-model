@@ -1,6 +1,8 @@
 package org.ndexbio.cx2.converter;
 
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.ndexbio.cx2.aspect.element.core.FontFace;
 
@@ -26,7 +28,7 @@ public class FontFaceConverter {
 
 			"perpetua", "rockwell", "rockwellextrabold", "baskerville",
 
-			"timesnewroman",
+			"timesnewroman", "timesnewromanps",
 			
 			"serif" // Java Logical Font
 			);
@@ -45,46 +47,41 @@ public class FontFaceConverter {
 			"dialog", "sansserif" // Java Logical Font
 			);
 
-	static final Set<String> MONO_FONTS = Set.of("consolas", "couriernew", "lucidaconsole", "lucidasanstypewriter",
+	static final Set<String> MONO_FONTS = Set.of("consolas", "couriernew", "couriernewps", "lucidaconsole", "lucidasanstypewriter",
 			"monaco", "andalemono", 
-			"dialoginput", "monospace" // Java Logical Font
+			"dialoginput", "monospace", "monospaced" // Java Logical Font
 			);
 	
-	private static final String BOLD = "bold";
-	private static final String ITALIC = "italic";
-	private static final String BOLD_ITALIC = "bolditalic";
+	/* The family, weight and style in a normalized font name. PostScript names can have an MT at the end, e.g. Arial-BoldItalicMT. */
+	private static final Pattern FONT_NAME_PATTERN = Pattern.compile("^(.*?)(bold)?(italic|oblique)?(plain|regular)?(mt)?$");
 	
 	static final String PORTABLE_SERIF_FONT = "serif";
 	static final String PORTABLE_SANS_SERIF_FONT = "sans-serif";
 	static final String PORTABLE_MONOSPACE_FONT = "monospace";
-	static final String ALPHANUMERIC_REGEX = "[^a-zA-Z0-9-]";
+	static final String ALPHANUMERIC_REGEX = "[^a-zA-Z0-9]";
 
 	
+	/**
+	 * Convert a font in a CX1 visual property to a CX2 font face.
+	 * 
+	 * @param fontString a font as Cytoscape writes it: name, weight (bold or plain) and size separated by commas,
+	 *                   e.g. "Arial-BoldMT,plain,12". The weight and size are optional.
+	 * @return the font face
+	 */
 	public static FontFace convertFont(String fontString) {
-		final String normalizedFont = fontString.replaceAll(ALPHANUMERIC_REGEX, "").toLowerCase();
+		final String[] fields = fontString.split(",");
+		final String normalizedFont = fields[0].replaceAll(ALPHANUMERIC_REGEX, "").toLowerCase();
 	
-		final String fontWeight;
-		final String fontStyle;
-		final String fontName;
+		final Matcher matcher = FONT_NAME_PATTERN.matcher(normalizedFont);
+		matcher.matches();   // always true, because all the parts are optional
 		
-		if (normalizedFont.endsWith(BOLD_ITALIC)) {
-			fontName = normalizedFont.substring(normalizedFont.length() - BOLD_ITALIC.length());
-			fontWeight = FontFace.BOLD;
-			fontStyle = FontFace.ITALIC;
-		} else if (normalizedFont.endsWith(ITALIC)) {
-			fontName = normalizedFont.substring(normalizedFont.length() - ITALIC.length());
-			fontWeight = FontFace.NORMAL;
-			fontStyle = FontFace.ITALIC;
-		} else if (normalizedFont.endsWith(BOLD)) {
-			fontName = normalizedFont.substring(normalizedFont.length() - BOLD.length());
-			fontWeight = FontFace.BOLD;
-			fontStyle = FontFace.NORMAL;
-		} else 
-		{
-			fontName = normalizedFont;
-			fontWeight = FontFace.NORMAL;
-			fontStyle = FontFace.NORMAL;
-		}
+		final boolean isBold = matcher.group(2) != null 
+				|| (fields.length > 1 && fields[1].trim().equalsIgnoreCase(FontFace.BOLD));
+		final String fontWeight = isBold ? FontFace.BOLD : FontFace.NORMAL;
+		final String fontStyle = matcher.group(3) != null ? FontFace.ITALIC : FontFace.NORMAL;
+		
+		// Some of the names in the lists end with MT or Bold themselves
+		final String fontName = isKnownFont(normalizedFont) ? normalizedFont : matcher.group(1);
 		
 		final String fontFamily;
 		if (SANS_SERIF_FONTS.contains(fontName)) {
@@ -99,11 +96,15 @@ public class FontFaceConverter {
 			fontFamily = PORTABLE_SANS_SERIF_FONT;
 		}
 		FontFace result = new FontFace(fontFamily, fontStyle, fontWeight);
-		result.setName(fontString.split(",")[0]);
+		result.setName(fields[0]);
 		return result;
 	}
 	
 	
+	private static boolean isKnownFont(String fontName) {
+		return SANS_SERIF_FONTS.contains(fontName) || SERIF_FONTS.contains(fontName) || MONO_FONTS.contains(fontName);
+	}
+
 	public static String convertToCX1String(FontFace font) {
 		if ( font.getName()!=null && font.getName().length()>0)
 			return font.getName();
