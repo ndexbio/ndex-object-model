@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Javadoc for `SimpleQuery`, `SimplePathQuery` and `CXSimplePathQuery`** — the three classes had none, apart from a note on `setEdgeLimit`. They now say what each field means in the request body of the `query` and `interconnectquery` endpoints of the NDEx server: the four queries and which field chooses between them, that `nodeIds` come before `searchString`, that `searchDepth` above 2 does not reach further in an interconnect query, what `errorWhenLimitIsOver` does and that the HTTP status does not show whether a result passed the limit, that a direct or interconnect query does not look at `directOnly`, and that `aspects` has no effect. The meaning is that of the NDEx Neighborhood Query service, which runs the queries, and the Javadoc links to its API reference. Documentation only: the fields, the accessors and the JSON are as they were.
 
+### Fixed
+
+- **Bold, italic, serif and monospace label fonts are kept when CX is converted to CX2** — `FontFaceConverter.convertFont` looked for the style at the end of the whole CX1 value, e.g. `Arial-BoldMT,plain,12`, so every label font became a normal sans-serif font. It now reads the font name and the weight from their own fields, and it also knows PostScript names such as `TimesNewRomanPS-BoldMT` and Java's `Monospaced`.
+
 ## [3.0.6] - 2026-08-27
 
 ### Added
